@@ -1,0 +1,64 @@
+# Tries a release on Windows the way a user would get it: installed by Scoop, then opened with simulated instruments.
+name: Check a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to check, such as v0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Get the Scoop file
+        shell: pwsh
+        run: gh release download $env:TAG --pattern wisp.json
+
+      - name: Install with Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod get.scoop.sh -OutFile install.ps1
+          ./install.ps1 -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" >> $env:GITHUB_PATH
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop install ./wisp.json
+          $app = "$env:USERPROFILE\scoop\apps\wisp\current"
+          if (-not (Test-Path "$app\python\pythonw.exe")) { throw "Wisp was not installed" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Scoop Apps\Wisp.lnk")) { throw "No Start menu entry" }
+
+      - name: Open it, log, and draw every style
+        shell: pwsh
+        run: |
+          $app = "$env:USERPROFILE\scoop\apps\wisp\current"
+          & "$app\python\python.exe" -m wisp --self-test "$pwd\pictures"
+          if ($LASTEXITCODE -ne 0) { throw "The self-test failed" }
+
+      - name: Open it from the Start menu entry
+        shell: pwsh
+        run: |
+          Start-Process "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Scoop Apps\Wisp.lnk"
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $p = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like "*Wisp*"
+            if ($p) { break }
+          }
+          if (-not $p) { throw "No Wisp window appeared" }
+          "Window: $($p.MainWindowTitle)"
+          $p | Stop-Process
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: pictures

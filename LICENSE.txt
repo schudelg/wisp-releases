@@ -1,0 +1,10 @@
+Wisp
+Copyright (c) 2026 the author of Wisp. All rights reserved.
+
+Wisp is private software. Being able to download or read it gives no permission to use, copy, change or
+distribute it. Ask the author first.
+
+This covers Wisp's own files, in lib\wisp. The other programs and libraries in this package have their own
+licenses, which give you more rights to them; see THIRD-PARTY.txt.
+
+Wisp comes without any warranty.
