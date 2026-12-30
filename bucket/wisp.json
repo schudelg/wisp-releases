@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "description": "Logs laboratory instruments over serial and USB-serial connections",
+    "homepage": "https://github.com/schudelg/wisp-releases",
+    "license": "Proprietary",
+    "notes": [
+        "Logs and settings are kept in %APPDATA%\\Wisp, also when Wisp is updated or removed.",
+        "Close Wisp before updating it."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/schudelg/wisp-releases/releases/download/v0.2.0/Wisp-0.2.0-windows.zip",
+            "hash": "533514ed6345278efbda3f46465f74f237ac12b7d2188b2db0057ba335bd0fc6"
+        }
+    },
+    "extract_dir": "Wisp",
+    "shortcuts": [
+        [
+            "python\\pythonw.exe",
+            "Wisp",
+            "-m wisp",
+            "lib\\wisp\\wisp.ico"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/schudelg/wisp-releases/releases/download/v$version/Wisp-$version-windows.zip"
+            }
+        }
+    }
+}
